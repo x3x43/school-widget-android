@@ -142,12 +142,12 @@ fun schedule(now: Long, week: List<List<Lesson>>): ScheduleState {
             val lesson = lessons[index]
             val start = atTime(day, lesson.start)
             val showAfter = start - 24L * 60L * 60L * 1000L
-            if (now <= showAfter) return DayOff(showAfter + 1000)
+            if (now <= showAfter) return ScheduleState.DayOff(showAfter + 1000)
             val active = now >= start
             val refresh = if (active) atTime(day, lesson.end) else start
-            return Running(day, lessons, index, active, refresh)
+            return ScheduleState.Running(day, lessons, index, active, refresh)
         }
         day = day.plusDays(1)
     }
-    return DayOff(now + 60_000)
+    return ScheduleState.DayOff(now + 60_000)
 }

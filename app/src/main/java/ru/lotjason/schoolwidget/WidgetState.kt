@@ -50,7 +50,7 @@ fun readableAccentHex(hex: String): String {
     val luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
     if (luminance >= 0.33) return hex
     val lighter = rgb.map { n ->
-        (n * 0.38 + 255 * 0.62).roundToInt().toString(16).padStart(2, "0")
+        (n * 0.38 + 255 * 0.62).roundToInt().toString(16).padStart(2, '0')
     }
     return "#" + lighter.joinToString("")
 }
