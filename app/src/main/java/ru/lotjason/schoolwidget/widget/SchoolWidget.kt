@@ -1,6 +1,10 @@
 package ru.lotjason.schoolwidget.widget
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -13,14 +17,16 @@ import androidx.glance.LocalSize
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.appWidgetBackground
+import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
+import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.ContentScale
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
-import androidx.glance.background
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
@@ -51,11 +57,40 @@ class SchoolWidget : GlanceAppWidget() {
             accentHex = prefs.accent,
             monochrome = prefs.monochrome,
         )
+        val accentHex = if (state.monochrome) "#FFFFFF" else readableAccentHex(state.accentHex)
+        val ring = if (!state.dayOff && state.near && state.ringFraction > 0f) {
+            ringBitmap(state.ringFraction, android.graphics.Color.parseColor(accentHex))
+        } else {
+            null
+        }
         provideContent {
             val compact = LocalSize.current.width < 190.dp
-            SchoolWidgetContent(state, compact)
+            SchoolWidgetContent(state, compact, ring?.let { ImageProvider(it) })
         }
     }
+}
+
+/** Кольцо таймера с реальным прогрессом, как в оригинале. */
+private fun ringBitmap(fraction: Float, accentArgb: Int): Bitmap {
+    val size = 96
+    val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    val radius = 41f
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 6f
+        color = android.graphics.Color.argb(45, 255, 255, 255)
+    }
+    canvas.drawCircle(48f, 48f, radius, paint)
+    paint.color = accentArgb
+    canvas.drawArc(
+        RectF(48f - radius, 48f - radius, 48f + radius, 48f + radius),
+        -90f,
+        360f * fraction.coerceIn(0f, 1f),
+        false,
+        paint,
+    )
+    return bitmap
 }
 
 private val WHITE = ColorProvider(Color.White)
@@ -97,34 +132,40 @@ private fun Label(
 }
 
 @androidx.compose.runtime.Composable
-private fun SchoolWidgetContent(state: WidgetUiState, compact: Boolean) {
+private fun SchoolWidgetContent(
+    state: WidgetUiState,
+    compact: Boolean,
+    ring: ImageProvider?,
+) {
     val accent = if (state.monochrome) WHITE else color(readableAccentHex(state.accentHex))
-    val tint = if (state.monochrome) color("#D0D0D0", 0.15f) else color(state.accentHex, 0.15f)
+    val tint = if (state.monochrome) {
+        color("#D0D0D0", 0.18f)
+    } else {
+        color(state.accentHex, 0.18f)
+    }
 
     Box(
         modifier = GlanceModifier
             .fillMaxSize()
+            .background(ImageProvider(R.drawable.bg_sky), ContentScale.FillBounds)
+            .appWidgetBackground()
+            .cornerRadius(20.dp)
             .clickable(actionStartActivity<MainActivity>()),
     ) {
-        Image(
-            provider = ImageProvider(R.drawable.bg_sky),
-            contentDescription = null,
-            modifier = GlanceModifier.fillMaxSize(),
-            contentScale = ContentScale.FillBounds,
-        )
-
-        Column(modifier = GlanceModifier.fillMaxSize().padding(7.dp)) {
+        Column(modifier = GlanceModifier.fillMaxSize().padding(8.dp)) {
             when {
                 !state.configured -> SetupContent(accent)
                 state.dayOff -> DayOffContent(compact, accent)
-                else -> LessonContent(state, compact, accent, tint)
+                else -> LessonContent(state, compact, accent, tint, ring)
             }
 
             Spacer(GlanceModifier.defaultWeight())
             Image(
                 provider = ImageProvider(R.drawable.winter_scene),
                 contentDescription = null,
-                modifier = GlanceModifier.fillMaxWidth().height(24.dp),
+                modifier = GlanceModifier
+                    .fillMaxWidth()
+                    .height(if (compact) 26.dp else 34.dp),
                 contentScale = ContentScale.FillBounds,
             )
         }
@@ -170,6 +211,7 @@ private fun LessonContent(
     compact: Boolean,
     accent: ColorProvider,
     tint: ColorProvider,
+    ring: ImageProvider?,
 ) {
     Row(
         modifier = GlanceModifier.fillMaxWidth(),
@@ -180,19 +222,20 @@ private fun LessonContent(
                 Box(
                     modifier = GlanceModifier
                         .background(accent)
-                        .padding(start = 6.dp, end = 6.dp, top = 2.dp, bottom = 2.dp),
+                        .cornerRadius(6.dp)
+                        .padding(start = 7.dp, end = 7.dp, top = 2.dp, bottom = 2.dp),
                 ) {
                     Label(state.badge, 10, true, SKY)
                 }
-                Spacer(GlanceModifier.width(6.dp))
+                Spacer(GlanceModifier.width(8.dp))
                 Label(state.timeLabel, 11, true, GRAY)
             }
 
-            Spacer(GlanceModifier.height(3.dp))
-            Label(state.title, if (compact) 18 else 21, true, WHITE)
+            Spacer(GlanceModifier.height(4.dp))
+            Label(state.title, if (compact) 18 else 22, true, WHITE)
 
             if (state.room != null) {
-                Spacer(GlanceModifier.height(2.dp))
+                Spacer(GlanceModifier.height(3.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Image(
                         provider = ImageProvider(R.drawable.ic_pin),
@@ -206,10 +249,17 @@ private fun LessonContent(
                 }
             }
 
-            Spacer(GlanceModifier.height(4.dp))
+            Spacer(GlanceModifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(modifier = GlanceModifier.size(if (state.near) 44.dp else 54.dp, 42.dp)) {
-                    if (state.near) {
+                    if (ring != null) {
+                        Image(
+                            provider = ring,
+                            contentDescription = null,
+                            modifier = GlanceModifier.size(42.dp),
+                            contentScale = ContentScale.Fit,
+                        )
+                    } else if (state.near) {
                         Image(
                             provider = ImageProvider(R.drawable.ring),
                             contentDescription = null,
@@ -230,18 +280,18 @@ private fun LessonContent(
                 Spacer(GlanceModifier.width(8.dp))
                 Column(modifier = GlanceModifier.defaultWeight()) {
                     Label(state.nextLabel, 10, false, GRAY)
-                    Spacer(GlanceModifier.height(1.dp))
+                    Spacer(GlanceModifier.height(2.dp))
                     Label(state.nextSubject, 12, true, WHITE)
                 }
             }
         }
 
         if (!compact) {
-            Spacer(GlanceModifier.width(14.dp))
+            Spacer(GlanceModifier.width(12.dp))
             Column(modifier = GlanceModifier.defaultWeight()) {
                 state.list.forEachIndexed { index, line ->
                     DayLineRow(line, accent, tint)
-                    if (index < state.list.lastIndex) Spacer(GlanceModifier.height(1.dp))
+                    if (index < state.list.lastIndex) Spacer(GlanceModifier.height(2.dp))
                 }
             }
         }
@@ -256,21 +306,16 @@ private fun DayLineRow(line: DayLine, accent: ColorProvider, tint: ColorProvider
         DayLineKind.CURRENT -> accent
         else -> WHITE
     }
-    val extra = if (selected) 2.dp else 0.dp
     Row(
         modifier = GlanceModifier
             .fillMaxWidth()
-            .padding(
-                start = 5.dp,
-                end = 5.dp,
-                top = extra,
-                bottom = extra,
-            )
-            .background(if (selected) tint else TRANSPARENT),
+            .padding(start = 5.dp, end = 5.dp, top = 3.dp, bottom = 3.dp)
+            .background(if (selected) tint else TRANSPARENT)
+            .cornerRadius(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Label(line.number, 10, selected, if (selected) accent else GRAY)
-        Spacer(GlanceModifier.width(6.dp))
+        Spacer(GlanceModifier.width(7.dp))
         Label(
             text = line.name,
             size = 11,

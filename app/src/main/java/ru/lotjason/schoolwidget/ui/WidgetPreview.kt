@@ -63,7 +63,7 @@ fun WidgetPreview(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .height(30.dp),
+                .height(if (compact) 26.dp else 34.dp),
             contentScale = ContentScale.FillBounds,
         )
 
@@ -207,8 +207,11 @@ private fun LessonPreview(
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .background(if (selected) tint else Color.Transparent)
-                            .padding(horizontal = 4.dp, vertical = if (selected) 2.dp else 0.dp),
+                            .background(
+                                if (selected) tint else Color.Transparent,
+                                RoundedCornerShape(6.dp),
+                            )
+                            .padding(horizontal = 4.dp, vertical = if (selected) 3.dp else 3.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
