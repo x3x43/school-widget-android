@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="110dp"
+    android:height="80dp"
+    android:viewportWidth="110"
+    android:viewportHeight="80">
+
+    <!-- Ножки -->
+    <path
+        android:fillColor="#FFD1A8"
+        android:pathData="M14,64 h8 v11 h-8 z M88,64 h8 v11 h-8 z" />
+    <!-- Тень дивана -->
+    <path
+        android:fillColor="#335985"
+        android:pathData="M10,26 h90 a10,10 0 0 1 10,10 v30 a4,4 0 0 1 -4,4 h-102 a4,4 0 0 1 -4,-4 v-30 a10,10 0 0 1 10,-10 z" />
+    <!-- Подушки спинки -->
+    <path
+        android:fillColor="#5281B8"
+        android:pathData="M12,25 h42 a8,8 0 0 1 8,8 v19 a4,4 0 0 1 -4,4 h-50 a4,4 0 0 1 -4,-4 v-19 a8,8 0 0 1 8,-8 z" />
+    <path
+        android:fillColor="#5281B8"
+        android:pathData="M56,25 h42 a8,8 0 0 1 8,8 v19 a4,4 0 0 1 -4,4 h-50 a4,4 0 0 1 -4,-4 v-19 a8,8 0 0 1 8,-8 z" />
+    <!-- Сиденье -->
+    <path
+        android:fillColor="#5281B8"
+        android:pathData="M6,51 h98 a7,7 0 0 1 7,7 v3 a7,7 0 0 1 -7,7 h-98 a7,7 0 0 1 -7,-7 v-3 a7,7 0 0 1 7,-7 z" />
+    <!-- Подлокотники -->
+    <path
+        android:fillColor="#5281B8"
+        android:pathData="M3,39 h16 a7,7 0 0 1 7,7 v19 a7,7 0 0 1 -7,7 h-16 a7,7 0 0 1 -7,-7 v-19 a7,7 0 0 1 7,-7 z" />
+    <path
+        android:fillColor="#5281B8"
+        android:pathData="M91,39 h16 a7,7 0 0 1 7,7 v19 a7,7 0 0 1 -7,7 h-16 a7,7 0 0 1 -7,-7 v-19 a7,7 0 0 1 7,-7 z" />
+    <!-- Подушка под головой -->
+    <path
+        android:fillAlpha="0.95"
+        android:fillColor="#FFFFFF"
+        android:pathData="M15,33 h25 a7,7 0 0 1 7,7 v6 a7,7 0 0 1 -7,7 h-25 a7,7 0 0 1 -7,-7 v-6 a7,7 0 0 1 7,-7 z" />
+    <!-- Плед -->
+    <path
+        android:fillColor="#69E6CD"
+        android:pathData="M33,41 Q40,42 54,45 Q52,52 40,50 Q33,47 33,41 Z" />
+    <!-- Голова и волосы отдыхающего -->
+    <path
+        android:fillColor="#172845"
+        android:pathData="M26,11 a13,13 0 1,0 0,26 a13,13 0 1,0 0,-26" />
+    <path
+        android:fillColor="#FFD1A8"
+        android:pathData="M29,13 a11,11 0 1,0 0,22 a11,11 0 1,0 0,-22" />
+    <path
+        android:fillColor="#172845"
+        android:pathData="M21,10 a7,7 0 1,0 0,14 a7,7 0 1,0 0,-14 M28,9 a6,6 0 1,0 0,12 a6,6 0 1,0 0,-12" />
+    <!-- Рука -->
+    <path
+        android:fillColor="#FFD1A8"
+        android:pathData="M49,41 a4,4 0 1,0 0,8 a4,4 0 1,0 0,-8" />
+</vector>
